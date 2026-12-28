@@ -260,7 +260,7 @@ function calc1(b,y,m){
  M.days.forEach(d=>{DL.forEach(([k])=>r.dl[k]+=num(d[k]));r.net+=num(d.bud);r.cash+=num(d.act);r.sysNet+=num(d.net);r.sysCash+=num(d.cash);r.bank+=num(d.bank)});
  {const DD=M.dd||{},B=M.dlb||{};DL.forEach(([k])=>{if(DD[k]&&Object.keys(DD[k]).length)r.dl[k]=num(B[k])})}
  r.del=DL.reduce((a,[k])=>a+r.dl[k],0);r.rev=r.del+r.net+r.cash;
- IT(b).forEach(it=>{const s=srow(b,y,m,it);if(s.v!==null)r.cost[it.t]+=s.v;r.pur[it.t]+=s.pv});
+ IT(b).filter(it=>TYP[it.t]).forEach(it=>{const s=srow(b,y,m,it);if(s.v!==null)r.cost[it.t]+=s.v;r.pur[it.t]+=s.pv});
  M.pur.forEach(v=>{if(v.cost){const t=num(v.total);r.cost[v.t]+=t;r.pur[v.t]+=t}});
  r.waste.bean=num(M.wb);r.waste.kit=num(M.wk);r.cost.bean+=r.waste.bean;r.cost.kit+=r.waste.kit;
  r.costT=r.cost.bean+r.cost.kit+r.cost.wh;
@@ -306,9 +306,9 @@ const rUsers=()=>[['الاسم','البريد الإلكتروني','الدور'
 const rLog=()=>{const A=(AUD||[]).filter(r=>(!audU||r.email===audU)&&(!audB||r.branch_id===audB)),tm=t=>new Date(t).toLocaleString('en-GB',{timeZone:'Asia/Riyadh',hour12:false,dateStyle:'short',timeStyle:'short'});return[['الوقت','المستخدم','الفرع','العملية','التفاصيل'],...A.map(r=>[tm(r.at),r.email||'',BNAME[r.branch_id]||'',(ALAB[r.action]||r.action)+' '+audTarget(r.target),audDetail(r)])]};
 const rHome=()=>{const m=CALC(br,yr,mi),R=m.rev,p=v=>R?+(v/R).toFixed(4):'',row=(n,v)=>[n,+(+v).toFixed(2),p(v)];return[['البند','المبلغ','النسبة إلى إجمالي الإيرادات'],row('إجمالي الإيرادات',R),row('الكاش الفعلي',m.cash),row('الشبكة (الموازنة)',m.net),...DL.map(([k,n])=>row('إيرادات '+n,m.dl[k])),row('تكلفة المبيعات',m.costT),...['bean','kit','wh'].map(t=>row('تكلفة '+TYP[t][0],m.cost[t])),row('المصروفات التشغيلية',m.ops),row('الرواتب',m.sal),row('مصروفات أخرى',m.oe),row('المصروفات النقدية الغذائية',m.ex.fi+m.ex.fn),row('المصروفات النقدية النثرية',m.ex.pi+m.ex.pn),row('صافي الدخل (بدون الإهلاك والإطفاء)',m.ni0)]};
 const rYear=()=>[['الشهر','الإيرادات','الكاش','الشبكة','شركات التوصيل','التكاليف التشغيلية','تكلفة المبيعات'],...yearSeries().map(d=>[d.n,+d.rev.toFixed(2),+d.cash.toFixed(2),+d.net.toFixed(2),+d.del.toFixed(2),+d.op.toFixed(2),+d.cost.toFixed(2)])];
-function xlAll(M){const L=[['قائمة الدخل',rInc()],['مقارنة الشهور',rAnaI()]];if(M)L.unshift(['المبيعات',rSales(M)],['الفواتير',rInv(M)],['الرواتب',rPay(M)],['السلف',rAdv(M)]);return xlm('تقرير شامل',L)}
-const NAV=[['sales','تفاصيل المبيعات','📋','#1971c2'],['exp','المصروفات والفواتير','🧾','#087f5b'],['cash','تصفية الكاش','💵','#0b7285'],['emp','بيانات الموظفين','📇','#1098ad'],['pay','الرواتب','👥','#6741d9'],['adv','السلف','💸','#c2255c'],['inc','قائمة الدخل','📑','#7a4f2e'],['stm','كشف حساب','📒','#5c940d'],['lia','الالتزامات','📕','#e67700'],['ana','التحليل','📈','#a61e4d']];
-const OPSN=['sales','exp','cash'],HRN=['emp','pay','adv'];
+function xlAll(M){const L=[['قائمة الدخل',rInc()],['مقارنة الشهور',rAnaI()]];if(M)L.unshift(['المبيعات',rSales(M)],['الفواتير',rInv(M)],['الرواتب',rPay(M)],['السلف',rAdv(M)]);if(M&&ivIt(br).length)L.push(...ivSheets().map(([n,x])=>['المخزون - '+n,x]));return xlm('تقرير شامل',L)}
+const NAV=[['sales','تفاصيل المبيعات','📋','#1971c2'],['exp','المصروفات والفواتير','🧾','#087f5b'],['cash','تصفية الكاش','💵','#0b7285'],['stk','المخزون','📦','#7a4f2e'],['emp','بيانات الموظفين','📇','#1098ad'],['pay','الرواتب','👥','#6741d9'],['adv','السلف','💸','#c2255c'],['inc','قائمة الدخل','📑','#7a4f2e'],['stm','كشف حساب','📒','#5c940d'],['lia','الالتزامات','📕','#e67700'],['ana','التحليل','📈','#a61e4d']];
+const OPSN=['sales','exp','cash','stk'],HRN=['emp','pay','adv'];
 const clkTxt=()=>{try{return new Date().toLocaleString('ar-EG-u-nu-latn',{timeZone:'Asia/Riyadh',weekday:'long',year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'})}catch(e){return new Date().toLocaleString()}};
 let ana=null;
 const IN=(p,v,t)=>`<input data-b="${p}" type="${t||'number'}"${t?'':' step="any" inputmode="decimal"'} value="${t?esc(v):(has(v)?+(+v).toFixed(2):'')}">`;
@@ -467,6 +467,110 @@ function pgMan(){
  if(br===ALL)return ph('🧮 الهالك والمصروفات والرواتب')+needBr();
  const M=mo(br,yr,mi),wc=(ic,t,k,c)=>`<div class="card" style="border-top:6px solid ${c}"><h3>${ic} ${t}</h3><div class="fm">${IN(k,M[k])} <b>${S.cur}</b></div><p class="hint">رقم إجمالي بدون تفصيل الأصناف، يدخل مباشرة في ${k==='wb'?'تكلفة مبيعات البن':'تكلفة مبيعات منتجات المطبخ'}.</p></div>`;
  return ph(`🧮 الهالك والمصروفات والرواتب: ${AR[mi]} ${yr}`,btn('xlMan','⬇ Excel')+' ')+`<div class="g2">${wc('☕','هالك البن','wb','#7a4f2e')}${wc('🥐','هالك المطبخ','wk','#d9480f')}</div>${lines('o',M.ops,'🏢 المصروفات التشغيلية','a')}${lines('l',M.sal,'👥 الرواتب','c')}<div class="card"><h3>مصروفات الإهلاك والإطفاء</h3><div class="fm">${IN('dep',M.dep)} <span class="hint">تظهر في قائمة الدخل ويُحسب صافي الدخل بها وبدونها.</span></div></div>`;
+}
+
+/* ---------- المخزون ورقابة الاستهلاك ----------
+   الأصناف في IT(br): t='rcp' (بريسبي) أو t='rdy' (منتج جاهز). الأرصدة في M.stk[id]={o,p,c}.
+   المبيعات M.psl={fn,at,r:[[المنتج,الكمية]]} والريسبي M.rcp={fn,at,r:[[المنتج,الصنف,الكمية,الوحدة]]} (آخر ريسبي قبل الشهر أو فيه هو اللي شغال). */
+const IVK=[['rcp','☕ أصناف بريسبي'],['rdy','🥤 منتجات جاهزة']];
+let ivT='s',IVMSG=null;
+const ivSup=()=>!SBON||!!(ME&&ME.role!=='manager');/* مسؤول الفرع بيشوف الأرصدة والجرد بس */
+const f3=n=>(+(+n).toFixed(3)).toLocaleString('en-US');
+const ivIt=b=>IT(b).filter(i=>i.t==='rcp'||i.t==='rdy');
+let _iu=null;const IUof=u=>{if(!_iu){const o=_iu={};[['w',1,'جرام جم غرام غم g gm gr gram grams'],['w',1000,'كجم كيلو كيلوجرام كيلوغرام كغم كغ kg kilo'],['v',1,'مل ملي مللي ملليلتر مليلتر ml'],['v',1000,'لتر ليتر l lt liter litre']].forEach(([d,f,s])=>s.split(' ').forEach(x=>o[norm(x)]={d,f}))}return _iu[norm(u)]};
+/* بيحوّل كمية الريسبي لوحدة الصنف. من غير وحدة: جرام للأوزان ومل للسوايل. null = الوحدتين مش متوافقين */
+function ivConv(q,from,to){const a=norm(from),b=norm(to),T=IUof(to);if(!a)return T?q/T.f:q;if(a===b)return q;const F=IUof(from);return F&&T&&F.d===T.d?q*F.f/T.f:null}
+function ivRow(b,y,m,it){
+ const r=(MO0(b,y,m).stk||{})[it.id]||{},pv=(MO0(b,m>0?y:y-1,m>0?m-1:11).stk||{})[it.id]||{};
+ const cr=has(pv.c)?+pv.c:undefined,o=has(r.o)?+r.o:cr,p=num(r.p),c=has(r.c)?+r.c:undefined;
+ return{r,cr,o,p,c,q:o===undefined||c===undefined?null:o+p-c};
+}
+function ivRcp(b,y,m){let best=null,bk=-1;const K=ymk(y,m),pre=b+'|';Object.keys(S.mo).forEach(k=>{if(!k.startsWith(pre)||!S.mo[k].rcp)return;const[,yy,mm]=k.split('|'),x=ymk(+yy,+mm);if(x<=K&&x>bk){bk=x;best=S.mo[k].rcp}});return best?{r:best.r,fn:best.fn,y:Math.floor(bk/12),m:bk%12,own:bk===K}:null}
+/* الاستهلاك المحسوب لكل صنف: منتج ليه ريسبي بيتحسب بالريسبي، وغير كده لو اسمه = صنف جاهز بيتحسب بالكمية المباعة */
+function ivCalc(b,y,m){
+ const L=ivIt(b),by={},psl=MO0(b,y,m).psl,R=ivRcp(b,y,m),rp={},E={},sales=[];
+ L.forEach(i=>{by[norm(i.n)]=i;E[i.id]={e:0,ref:false,bad:false}});
+ const lines=((R&&R.r)||[]).map(([p,g,q,u])=>{const it=by[norm(g)],cv=it?ivConv(num(q),u,it.u):null,l={p,g,q:num(q),u,it,cv,er:!it?'الصنف مش موجود في الأرصدة':cv===null?`الوحدة مش متوافقة مع «${it.u}»`:''};(rp[norm(p)]=rp[norm(p)]||[]).push(l);if(it){E[it.id].ref=true;if(cv===null)E[it.id].bad=true}return l});
+ ((psl&&psl.r)||[]).forEach(([n,q])=>{const k=norm(n),rl=rp[k],d=by[k];let st;
+  if(rl){const er=rl.filter(l=>l.er);rl.forEach(l=>{if(!l.er)E[l.it.id].e+=l.cv*num(q)});st=er.length?'bad':'rcp'}
+  else if(d&&d.t==='rdy'){E[d.id].e+=num(q);E[d.id].ref=true;st='rdy'}else st='no';
+  sales.push({n,q:num(q),st})});
+ const rows=L.map(it=>{const s=ivRow(b,y,m,it),x=E[it.id];let e=x.e,why='';
+  if(!psl){e=null;why='ارفع المبيعات'}else if(x.bad){e=null;why='وحدة الريسبي مش متوافقة'}else if(!x.ref){e=null;why=it.t==='rdy'?'مش موجود في ملف المبيعات':'مالوش ريسبي'}
+  if(s.q===null)why=(s.o===undefined?'اكتب أول المدة':'اكتب الجرد')+(why?' · '+why:'');
+  return{it,s,e,why,d:s.q===null||e===null?null:s.q-e}});
+ return{rows,sales,lines,R,psl};
+}
+const ivD=d=>Math.abs(d)<.0005?'مطابق':(d>0?'عجز ':'زيادة ')+f3(Math.abs(d));
+const ivHead=(H,re,no)=>{for(const r of re){const k=H.findIndex(h=>r.test(h)&&!(no&&no.test(h)));if(k>=0)return k}return-1};
+const IVC={pr:[/^(اسم)?المنتج$/,/منتج/,/^(اسم)?الصنف$/,/^(product|item)(name)?$/,/productname|itemname/,/^الاسم$|^name$/],ing:[/محصول/,/مكون|خام|ماده|ingredient/,/مستخدم/],q:[/كميه.*مباع|مباع.*كميه|quantitysold|soldquantity/,/كميه|quantity|qty/,/^(العدد|عدد|وزن|الوزن|جرام|sold)$/]};
+function ivParse(wb,kind){
+ let A=null,hi=-1,c={};
+ for(const sn of wb.SheetNames){const R=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:null});
+  const k=R.slice(0,40).findIndex(r=>{const H=Array.from(r||[],norm),g=ivHead(H,IVC.ing),p=ivHead(H.map((h,i)=>i===g?'':h),IVC.pr,/كود|رمز|كميه|code|sku|id$/),q=ivHead(H,IVC.q,kind==='q'?/مرتجع|ملغ|return|void/:null);
+   if(p<0||q<0||(kind==='r'?g<0:g>=0))return false;c={p,g,q,u:H.findIndex(h=>(/وحده/.test(h)&&!/كميه|سعر/.test(h))||h==='unit'),H:r};return true});
+  if(k>=0){A=R;hi=k;break}}
+ if(!A)throw{message:kind==='r'?'مش لاقي صف عناوين فيه «المنتج» و«المحصول المستخدم» و«الكمية». نزّل القالب واملاه.':'مش لاقي صف عناوين فيه «المنتج» و«الكمية المباعة». نزّل القالب واملاه.'};
+ const err=[],warn=[],out=[],ix={};let last='';
+ A.slice(hi+1).forEach((r,j)=>{r=r||[];if(r.every(x=>x===null||String(x).trim()===''))return;const row=hi+j+2;let n=String(r[c.p]??'').trim();
+  if(/^(ال)?(اجمالي|مجموع|total)/.test(norm(n))||/^مثال/.test(n))return;
+  const g=kind==='r'?String(r[c.g]??'').trim():'';
+  if(kind==='r'){if(!n)n=last;else last=n}
+  const raw=r[c.q],blank=String(raw??'').trim()==='';
+  if(!n){if(!blank||g)warn.push(`سطر ${row}: من غير اسم منتج`);return}
+  if(blank&&kind==='q'){warn.push(`سطر ${row} (${n}): من غير كمية`);return}
+  const q=blank?NaN:numX(raw);if(!Number.isFinite(q)||(kind==='r'&&!(q>0)))return err.push(`سطر ${row} (${n}): الكمية "${raw??''}" مش رقم صحيح`);
+  if(kind==='q'){const k=norm(n);if(ix[k]!==undefined)out[ix[k]][1]=+(out[ix[k]][1]+q).toFixed(4);else{ix[k]=out.length;out.push([n,q])}return}
+  if(!g)return err.push(`سطر ${row} (${n}): اسم المحصول فاضي`);
+  const k=norm(n)+'|'+norm(g);if(ix[k])return err.push(`سطر ${row}: «${n}» مع «${g}» متكرر`);ix[k]=1;
+  let u=c.u>=0?String(r[c.u]??'').trim():'';if(!u){const h=norm(c.H[c.q]);u=/كجم|كيلو/.test(h)?'كجم':/جرام|جم/.test(h)?'جرام':/مل/.test(h)?'مل':''}
+  out.push([n,g,q,u])});
+ return{out,err,warn,cols:[c.p,c.g,c.q].filter(x=>x>=0).map(x=>`«${String(c.H[x]).trim()}»`).join(' و')};
+}
+async function ivFile(kind,f,M){
+ const done=(ok,t)=>{IVMSG={ok,t,k:kind};render()},nm=kind==='r'?'الريسبي':'المبيعات',key=kind==='r'?'rcp':'psl',V0=`${br}|${yr}|${mi}`;
+ try{
+  if(!window.XLSX)throw{message:'مكتبة Excel متحمّلتش. اعمل تحديث للصفحة وجرب تاني.'};
+  const R=ivParse(XLSX.read(await f.arrayBuffer(),{type:'array'}),kind);
+  if(V0!==`${br}|${yr}|${mi}`)return;
+  if(R.err.length)return done(0,'الملف متسجلش لأن فيه أخطاء: '+R.err.slice(0,10).join(' | ')+(R.err.length>10?` (و${R.err.length-10} غيرهم)`:''));
+  if(!R.out.length)return done(0,'الملف مفيهوش بيانات تحت صف العناوين.');
+  if(M[key]&&!confirm(`فيه ملف ${nm} متسجل على ${AR[mi]} ${yr}. تستبدله بالجديد؟`))return done(0,'اتلغى الرفع.');
+  M[key]={fn:f.name,at:nowD(),r:R.out};save();
+  done(1,`✔ اتقرا ${R.out.length} سطر من أعمدة ${R.cols}. راجعهم ودوس 💾 حفظ.`+(R.warn.length?` سطور اتسابت: ${R.warn.slice(0,5).join(' | ')}${R.warn.length>5?` (و${R.warn.length-5} غيرهم)`:''}`:''));
+ }catch(e){done(0,'تعذرت قراءة الملف: '+((e&&e.message)||e||''))}
+}
+const ivMiss=C=>{const s={};C.lines.forEach(l=>{if(!l.it&&!s[norm(l.g)])s[norm(l.g)]=l});return Object.values(s)};
+const rIvS=C=>[['الصنف','النوع','الوحدة','أول المدة','المشتريات','آخر المدة (الجرد)','الاستهلاك الفعلي'],...C.rows.map(({it,s})=>[it.n,it.t==='rdy'?'منتج جاهز':'بريسبي',it.u,s.o??'',s.p,s.c??'',s.q===null?'':+s.q.toFixed(3)])];
+const rIvX=C=>[['الصنف','الوحدة','الاستهلاك الفعلي','الاستهلاك المحسوب','الفرق (الموجب عجز)','النسبة','ملاحظة'],...C.rows.map(({it,s,e,d,why})=>[it.n,it.u,s.q===null?'':+s.q.toFixed(3),e===null?'':+e.toFixed(3),d===null?'':+d.toFixed(3),d===null||!e?'':+(d/e).toFixed(4),d===null?why:ivD(d)])];
+const IVST={rcp:['ريسبي','pos'],rdy:['منتج جاهز','pos'],bad:['⚠ راجع الريسبي','neg'],no:['⚠ مش مربوط','neg']};
+const rIvQ=C=>[['المنتج','الكمية المباعة','الربط'],...C.sales.map(x=>[x.n,x.q,IVST[x.st][0].replace('⚠ ','')])];
+const rIvR=C=>[['المنتج','المحصول المستخدم','الكمية للوحدة','وحدة القياس'],...C.lines.map(l=>[l.p,l.g,l.q,l.u])];
+const ivSheets=()=>{const C=ivCalc(br,yr,mi);return[['الأرصدة والجرد',rIvS(C)],...(ivSup()?[['المقارنة',rIvX(C)],['مبيعات المنتجات',rIvQ(C)],['الريسبي',rIvR(C)]]:[])]};
+const IVTPL={q:['قالب مبيعات المنتجات',[['المنتج','الكمية المباعة'],['مثال: لاتيه',980],['مثال: مياه',520]]],r:['قالب الريسبي',[['المنتج','المحصول المستخدم','الكمية للوحدة','وحدة القياس'],['مثال: لاتيه','بن برازيلي',18,'جرام']]]};
+function pgIv(){
+ if(br===ALL)return ph('📦 المخزون')+needBr();
+ const adm=ADMQ(),sup=ivSup(),t=sup?ivT:'s',C=ivCalc(br,yr,mi),g=(n,row)=>IVK.map(([k,l])=>{const a=C.rows.filter(r=>r.it.t===k);return a.length?`<tr class="gr"><td colspan="${n}">${l}</td></tr>`+a.map(row).join(''):''}).join('');
+ const tabs=sup?`<div class="tabs">${[['s','الأرصدة والجرد','#1864ab'],['q','مبيعات المنتجات','#087f5b'],['r','الريسبي','#7a4f2e'],['x','المقارنة','#c2255c']].map(([k,n,c])=>`<button class="tab${t===k?' on':''}" style="--c:${c}" data-ivt="${k}">${n}</button>`).join('')}</div>`:'';
+ const mm=IVMSG&&IVMSG.k===t?`<div class="alert"${IVMSG.ok?' style="background:#d3f9d8;color:#087f5b"':''}>${esc(IVMSG.t)}</div>`:'';
+ const up=(k,n)=>`${btn('xlIvTpl:'+k,'⬇ قالب Excel')} ${adm?`<label class="ck">⬆ ${n}<input type="file" accept=".xlsx,.xls,.csv" data-ivf="${k}" hidden></label>`:''}`;
+ let h='';
+ if(t==='s'){
+  const ip=(id,f,v,cr)=>`<input data-b="s:${id}:${f}" type="number" step="any" inputmode="decimal" value="${has(v)?+(+v).toFixed(3):''}"${cr!==undefined?` placeholder="${+cr.toFixed(3)}" title="مرحّل من جرد الشهر اللي قبله"`:''}>`;
+  const rows=g(adm?6:5,({it,s})=>`<tr><td>${adm?`<input data-b="si:${it.id}" type="text" value="${esc(it.n)}" aria-label="اسم الصنف">`:`<b>${esc(it.n)}</b>`}<small>${esc(it.u)}</small></td><td>${ip(it.id,'o',s.r.o,s.cr)}</td><td>${ip(it.id,'p',s.r.p)}</td><td>${ip(it.id,'c',s.r.c)}</td><td>${VS(s.q===null?'—':`<b${s.q<0?' class="neg"':''}>${f3(s.q)}</b>${s.q<0?'<small class="neg">⚠ الجرد أكبر من المتاح</small>':''}`)}</td>${adm?`<td><button class="del" data-act="delItem:${it.id}">🗑</button></td>`:''}</tr>`);
+  h=`<div class="card"><h3>الأرصدة والجرد</h3>${TB(TH('الصنف')+TH('أول المدة','a')+TH('المشتريات','b')+TH('آخر المدة (الجرد)','c')+TH('الاستهلاك','d')+(adm?TH(''):''),rows||`<tr><td colspan="${adm?6:5}">لسه مفيش أصناف. ${adm?'ضيف أول صنف من تحت.':'الأدمن بيضيفها.'}</td></tr>`)}<p class="hint">الاستهلاك = أول المدة + المشتريات − الجرد. جرد الشهر بيترحّل أول المدة للشهر اللي بعده (الرقم الباهت)، ولو كتبت رقم بإيدك هو اللي بيتحسب.</p></div>
+  ${adm?`<div class="card wr"><h3>＋ إضافة صنف</h3><div class="fm"><label>النوع<select id="iv_t"><option value="rcp">بريسبي (زي البن)</option><option value="rdy">منتج جاهز (زي المياه)</option></select></label><label>اسم الصنف<input id="iv_n" type="text"></label><label>الوحدة<select id="iv_u"><option value="">تلقائي (كجم للبن، حبة للجاهز)</option>${unitOpts('')}</select></label>${btn('ivAdd','＋ إضافة')}</div><p class="hint">اسم المنتج الجاهز لازم يبقى زي اسمه في ملف المبيعات، ورصيده بنفس وحدة البيع (حبة مش كرتونة).</p></div>`:''}`;
+ }else if(t==='q'){
+  const no=C.sales.filter(x=>x.st==='no').length,P=C.psl;
+  h=`<div class="card"><h3>مبيعات المنتجات ${up('q','رفع مبيعات الشهر')} ${P&&adm?btn('ivDel:psl','🗑 مسح'):''}</h3>${mm}${P?`<p class="hint">الملف: ${esc(P.fn)} · اترفع ${esc(P.at)}</p>`:''}${no?`<div class="alert">${no} منتج مش مربوط بريسبي ولا بمنتج جاهز، فمش داخل في المقارنة. لو المفروض يتحسب، راجع الاسم.</div>`:''}${TB(TH('المنتج')+TH('الكمية المباعة','a')+TH('الربط','b'),C.sales.map(x=>`<tr><td>${esc(x.n)}</td><td>${f3(x.q)}</td><td><b class="${IVST[x.st][1]}">${IVST[x.st][0]}</b></td></tr>`).join('')||`<tr><td colspan="3">لسه مفيش مبيعات مرفوعة لشهر ${AR[mi]} ${yr}.</td></tr>`)}</div>`;
+ }else if(t==='r'){
+  const R=C.R,ms=ivMiss(C);
+  h=`<div class="card"><h3>الريسبي ${up('r','رفع الريسبي')} ${R&&R.own&&adm?btn('ivDel:rcp','🗑 مسح'):''}</h3>${mm}${R?`<p class="hint">الملف: ${esc(R.fn)} · شغال من ${AR[R.m]} ${R.y} لحد ما ترفع ريسبي جديد في شهر بعده.</p>`:''}${ms.length?`<div class="alert">أصناف في الريسبي ومش موجودة في الأرصدة: ${ms.map(l=>esc(l.g)).join('، ')} ${adm?btn('ivMiss','＋ ضيفهم للأرصدة'):''}</div>`:''}${TB(TH('المنتج')+TH('المحصول المستخدم','a')+TH('الكمية للوحدة','b')+TH('ملاحظة'),C.lines.map(l=>`<tr><td>${esc(l.p)}</td><td>${esc(l.g)}</td><td>${f3(l.q)} ${esc(l.u||(l.it?({w:'جرام',v:'مل'})[(IUof(l.it.u)||{}).d]||l.it.u:''))}</td><td>${l.er?`<b class="neg">⚠ ${esc(l.er)}</b>`:''}</td></tr>`).join('')||`<tr><td colspan="4">مفيش ريسبي شغال في ${AR[mi]} ${yr}. ارفعه على أول شهر عايز تحسب فيه.</td></tr>`)}</div>`;
+ }else{
+  const no=C.sales.filter(x=>x.st==='no').length,bad=C.lines.filter(l=>l.er).length;
+  h=`<div class="card"><h3>الفعلي مقابل المحسوب</h3>${no?`<div class="alert">${no} منتج في المبيعات مش مربوط ومش داخل في الحساب. <button class="back" data-ivt="q">راجعهم</button></div>`:''}${bad?`<div class="alert">${bad} سطر في الريسبي فيه مشكلة ومش محسوب. <button class="back" data-ivt="r">راجعهم</button></div>`:''}${TB(TH('الصنف')+TH('الاستهلاك الفعلي','a')+TH('الاستهلاك المحسوب','b')+TH('الفرق','e')+TH('النسبة'),g(5,({it,s,e,d,why})=>`<tr><td><b>${esc(it.n)}</b><small>${esc(it.u)}</small></td><td>${s.q===null?'—':f3(s.q)}</td><td>${e===null?'—':f3(e)}</td><td>${d===null?`<small>${esc(why)}</small>`:`<b class="${d>=.0005?'neg':'pos'}">${ivD(d)}</b>`}</td><td>${d===null||!e?'—':pct(Math.abs(d),e)}</td></tr>`)||'<tr><td colspan="5">لسه مفيش أصناف.</td></tr>')}<p class="hint">الفعلي من الجرد، والمحسوب من المبيعات والريسبي. عجز = اتسحب أكتر من المفروض (والهالك والمعايرة جواه)، وزيادة = اتسحب أقل.</p></div>`;
+ }
+ return ph(`📦 المخزون: ${AR[mi]} ${yr}`,btn('xlIv','⬇ Excel')+' ')+tabs+h;
 }
 
 /* ---------- الموظفين والرواتب والسلف ---------- */
@@ -752,7 +856,7 @@ function pgLia(){
  return ph('📕 الالتزامات')+top+`<div class="g2">${tbl('s','🚚 الموردين')}${tbl('c','🏦 الدائنين')}</div>`+led+mv+mg+`<div class="card"><p class="hint">الأرصدة لحد آخر ${AR[mi]} ${yr}${all?' لكل الفروع':' لفرع '+esc(br)}. الفاتورة أو المصروف بطريقة دفع «آجل» في صفحة المصروفات والفواتير بيتسجل التزام على اسم المورد وبيدخل قائمة الدخل عادي، ومش بيتخصم من الصندوق. السداد بيقلل الرصيد، والسداد الكاش بيتخصم من تصفية الكاش، ومش بيظهر في قائمة الدخل. لو الدفعة نزلت قبل الفاتورة الرصيد بيبقى «دفعة مقدمة» لحد ما الفاتورة الآجل تقفله. إثبات الالتزام للدائن بيدخل قائمة الدخل بس لو اخترت «نعم» (على حساب باسم الدائن). اضغط على أي اسم عشان تشوف كشفه.</p></div>`;
 }
 // نسخة الداشبورد: مع كل رفع على main زوّد v وحدّث at هنا وفي version.json بنفس القيم
-const APPV={v:'v1',at:'2026-12-25T20:30:00Z'};let NEWV=null,LASTMOD=null;
+const APPV={v:'v2',at:'2026-12-28T14:24:00Z'};let NEWV=null,LASTMOD=null;
 const updAt=t=>new Date(t).toLocaleTimeString('ar-EG-u-nu-latn',{timeZone:'Asia/Riyadh',hour:'numeric',minute:'2-digit'});
 const appT=()=>{const t=Date.parse(APPV.at);return isNaN(t)?LASTMOD:t};
 function agoTxt(T){const s=Math.max(0,(Date.now()-T)/1000|0);if(s<60)return'دلوقتي';const m=s/60|0;if(m<60)return m===1?'منذ دقيقة':m===2?'منذ دقيقتين':m<11?`منذ ${m} دقائق`:`منذ ${m} دقيقة`;const h=s/3600|0;if(h<24)return h===1?'منذ ساعة':h===2?'منذ ساعتين':h<11?`منذ ${h} ساعات`:`منذ ${h} ساعة`;const d=s/86400|0;return d===1?'منذ يوم':d===2?'منذ يومين':d<11?`منذ ${d} أيام`:`منذ ${d} يوم`}
@@ -812,7 +916,7 @@ function pgSalesL(){
  const foot=`<tfoot><tr><td>الإجمالي</td>${['net','bud','cash','act'].map(k=>`<td>${V(fmt(sm(k)))}</td>`).join('')}<td>${f(T1)}</td><td>${f(T2)}</td><td>${f(T1+T2)}</td>${DD.map(([k])=>`<td>${V(fmt(sm(k)))}</td>`).join('')}<td></td></tr></tfoot>`;
  return ph(`📋 تفاصيل المبيعات: ${AR[mi]} ${yr}`,btn('addDay','＋ إضافة يوم')+' '+btn('xlSales','⬇ Excel')+' ')+dlCard(M,1)+`<div class="card"><p class="hint">الفرق = القيمة بالنظام − الفعلي (الموجب يعني نقصاً في الفعلي). نتيجة الفروقات = فرق الشبكة + فرق الكاش. إيرادات الشبكة في الرئيسية وقائمة الدخل = إجمالي الموازنة، وإيرادات الكاش = إجمالي الكاش الفعلي. شركات التوصيل تُدخل يدوياً أو من رفع كشف الشركة فوق.</p>${TB(h,rows||'<tr><td colspan="12">لا توجد أيام. أضف يوماً.</td></tr>',foot,1)}</div>`;
 }
-const PAGES={users:pgUsers,log:pgLog,home:pgHome,sales:pgSalesL,exp:pgExp,cash:pgCash,emp:pgEmp,pay:pgPay,adv:pgAdv,ana:pgAna,inc:pgInc,stm:pgStm,lia:pgLia};
+const PAGES={users:pgUsers,log:pgLog,home:pgHome,sales:pgSalesL,exp:pgExp,cash:pgCash,stk:pgIv,emp:pgEmp,pay:pgPay,adv:pgAdv,ana:pgAna,inc:pgInc,stm:pgStm,lia:pgLia};
 function build(){
  if(SBON){if(RECOV)return recUI();if(loading)return`<div class="card"><p>⏳ جارٍ التحميل…</p></div>`;if(!ME)return loginUI();if(!ME.role)return pendingUI();if(!S.branches.length)return`<div class="card"><p>لا توجد فروع مرتبطة بحسابك. تواصل مع المدير.</p>${HDR()}</div>`}
  const rv=i=>CALC(br,yr,i).rev;
@@ -1129,6 +1233,7 @@ async function act(s){
  if(a0==='liaX'){liaP=null;return render()}
  if(a0==='liaMerge'||a0==='liaUnm')return liaMerge(a0,s.split(':')[1]);
  if(a0==='xlLia')return xlm('كشف '+(liaP?liaP.n:''),[['كشف',rLia()]],true);
+ if(a0==='xlIvTpl'){const T=IVTPL[s.split(':')[1]];return T&&xlm(T[0],[[T[0],T[1]]],1)}
  if(a0==='appUpd')return appUpd();
  if(RO&&!/^(xl|view)/.test(a0))return;
  const[a,x,x2]=s.split(':'),M=(br===ALL||!br)?null:mo(br,yr,mi);
@@ -1163,6 +1268,9 @@ async function act(s){
  else if(a==='addUnit'){const n=$('#ni_u2').value.trim();if(!n){msg='اكتب اسم الوحدة الجديدة أولاً.';return render()}addUnitName(n);UNSEL=n;msg='أُضيفت الوحدة «'+n+'» إلى القائمة.'}
  else if(a==='addItem'){const n=$('#ni_n').value.trim();if(!n){msg='اكتب اسم الصنف أولاً.';return render()}addUnitName($('#ni_u2').value);UNSEL='';IT(br).push({id:'i'+uid(),n,u:($('#ni_u2').value.trim()||$('#ni_u').value||'وحدة'),p:num($('#ni_p').value),t:$('#ni_t').value})}
  else if(a==='delItem')S.bi[br]=IT(br).filter(i=>i.id!==x);
+ else if(a==='ivAdd'){if(!ADMQ())return;const n=$('#iv_n').value.trim(),t=$('#iv_t').value;if(!n)msg='اكتب اسم الصنف الأول.';else if(ivIt(br).some(i=>norm(i.n)===norm(n)))msg='⚠ فيه صنف بنفس الاسم.';else{IT(br).push({id:'i'+uid(),n,u:$('#iv_u').value||(t==='rdy'?'حبة':'كجم'),p:0,t});msg=''}}
+ else if(a==='ivMiss'){if(!ADMQ())return;ivMiss(ivCalc(br,yr,mi)).forEach(l=>{const U=IUof(l.u);IT(br).push({id:'i'+uid(),n:l.g,u:U?(U.d==='w'?'كجم':'لتر'):(l.u||'كجم'),p:0,t:'rcp'})})}
+ else if(a==='ivDel'){if(!ADMQ()||!['psl','rcp'].includes(x)||!confirm('مسح الملف ده من الشهر؟ (المسح مش هيتسجل غير لما تدوس 💾 حفظ)'))return;delete M[x];IVMSG=null}
  else if(a==='showAdd'){showAdd=true;render();const i=$('#nb');if(i)i.focus();return}
  else if(a==='okBr'){const n=$('#nb').value.trim();showAdd=false;if(SBON){if(n&&!S.branches.includes(n)){try{await DB.addBranch(n);await doRefresh(true);br=n}catch(e){msg='تعذّرت إضافة الفرع: '+(e.message||e)}}render();return}if(n&&!S.branches.includes(n)){S.branches.push(n);S.bi[n]=[];br=n}}
  else if(a==='seed'){seed();br=S.branches[0];ana=null;draft=null;dq=[]}
@@ -1205,6 +1313,7 @@ async function act(s){
  else if(a==='xlSales')return xl('المبيعات',rSales(M));
  else if(a==='xlInv')return xl('الفواتير',rInv(M));
  else if(a==='xlStm')return xlm('كشف حساب - '+(stA||'')+(br===ALL?'':' - '+br),[['كشف حساب',rStm()]],true);
+ else if(a==='xlIv')return br===ALL?undefined:xlm('المخزون',ivSheets());
  else if(a==='xlStk')return xl('الجرد',rStk());
  else if(a==='xlInc')return xl('قائمة الدخل',rInc());
  else if(a==='xlBuy')return xlm('المخزون',[['أصناف المخزون',rBuyI()],['فواتير المشتريات',rBuyP(M)]]);
@@ -1219,8 +1328,9 @@ async function act(s){
 app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='lg_p')doLogin()});
 app.addEventListener('click',e=>{
  const g=e.target.closest('[data-go]');if(g){pg=g.dataset.go;msg='';if(SBON&&ME&&ME.role==='admin'){if(pg==='users')loadUsers();if(pg==='log')loadAud()}return render()}
- const m=e.target.closest('[data-mo]');if(m){mi=+m.dataset.mo;draft=null;dq=[];SCAN=null;return render()}
- const b=e.target.closest('[data-br]');if(b){br=b.dataset.br;renFor=false;SCAN=null;draft=null;dq=[];return render()}
+ const iv=e.target.closest('[data-ivt]');if(iv){ivT=iv.dataset.ivt;IVMSG=null;return render()}
+ const m=e.target.closest('[data-mo]');if(m){IVMSG=null;mi=+m.dataset.mo;draft=null;dq=[];SCAN=null;return render()}
+ const b=e.target.closest('[data-br]');if(b){IVMSG=null;br=b.dataset.br;renFor=false;SCAN=null;draft=null;dq=[];return render()}
  const a=e.target.closest('[data-act]');if(a&&!a.disabled)act(a.dataset.act);
 });
 app.addEventListener('input',e=>{
@@ -1231,11 +1341,12 @@ app.addEventListener('input',e=>{
  if(p.startsWith('dm:')){if(SBON&&ME.role!=='admin')return;const[,dk,df]=p.split(':');S.dmap=S.dmap||{};S.dmap[dk]=S.dmap[dk]||{};S.dmap[dk][df]=i.value;if(SBON){clearTimeout(window._dmt);window._dmt=setTimeout(()=>DB.setSetting('daftra_map',S.dmap).catch(()=>{}),800)}else save();return}
  if(p==='co'){if(SBON&&ME.role!=='admin')return;S.company=i.value;if(SBON){clearTimeout(cot);cot=setTimeout(()=>DB.setSetting('company',S.company).catch(()=>{}),800)}else save();return}
  if(p==='key'){try{localStorage.setItem(KEYN,i.value.trim())}catch(e){}return}
- if(p==='yr'){yr=+i.value;ana=null;draft=null;dq=[];render();return}
+ if(p==='yr'){IVMSG=null;yr=+i.value;ana=null;draft=null;dq=[];render();return}
  const[k,a,f]=p.split(':'),M=br===ALL?null:mo(br,yr,mi);if(!M)return;
  if(k==='x'){if(!draft)return;if(f===undefined)draft[a]=['total','tax'].includes(a)?num(i.value):i.value;else{const l=draft.lines[+a];l[f]=['q','a'].includes(f)?num(i.value):i.value}soft();return}
  if(k==='d'){const d=M.days[+a];d[f]=f==='d'?i.value:(i.value===''?'':+i.value)}
  else if(k==='s'){const r=M.stk[a]=M.stk[a]||{};if(i.value==='')delete r[f];else r[f]=+i.value}
+ else if(k==='si'){if(!ADMQ())return;const it=IT(br).find(z=>z.id===a);if(it&&i.value.trim())it.n=i.value.trim()}
  else if(k==='i'){const it=IT(br).find(z=>z.id===a);if(it)it.p=num(i.value)}
  else if(k==='v'){const v=M.inv[+a];if(!v||invLk(v)||(f==='ac'&&!ADMQ()))return render();if(v.k==='e'&&((f==='t'&&i.value==='food')||(f==='hi'&&i.value==='1')))delete v.k;if(f==='t'){delete v.cl;if(i.value!=='food'&&!ADMQ())v.ok=false}v[f]=f==='hi'?i.value==='1':(f==='d'||f==='sup'||f==='t'||f==='no'||f==='pm'||f==='ac'||f==='lp'||f==='ds')?i.value:num(i.value);if(f==='tot'||f==='tax')v.ai=v.ai;if(f==='lp')v.lk=liaKind(i.value)}
  else if(k==='em'){const D=empMD(M);if(D.ap)return;const v=D.r[a]=D.r[a]||{};v[f]=f==='nt'?i.value:(i.value===''?'':+i.value)}
@@ -1270,6 +1381,7 @@ app.addEventListener('change',async e=>{
  if(i.dataset.ck!==undefined){const n=+i.dataset.ck;ana=i.checked?[...new Set([...ana,n])]:ana.filter(x=>x!==n);render();return}
  if(RO)return;
  const M=(br===ALL||!br)?null:mo(br,yr,mi);
+ if(i.dataset.ivf!==undefined){const f=i.files[0];i.value='';if(!f||!M||!ADMQ())return;return ivFile(i.dataset.ivf,f,M)}
  if(i.dataset.pur!==undefined){
   const f=i.files[0];i.value='';if(!f||!M)return;
   const t=$('#pt').value,d0=draft={st:'reading',t,fn:f.name,src:{f,id:null},no:'',d:'',sup:'',total:0,tax:0,lines:[],note:'',err:'',pos:1,cnt:1};dq=[];diagTxt='';render();startProg();
@@ -1513,7 +1625,7 @@ async function userChange(i){
 /* ---------- سجل العمليات (للمدير) ---------- */
 async function loadAud(){try{AUD=await DB.listAudit()}catch(e){msg='تعذّر تحميل السجل: '+((e&&e.message)||'')}render()}
 const ALAB={insert:'إنشاء',update:'تعديل',delete:'حذف',login:'دخول',user_create:'إضافة مستخدم',user_password:'تغيير كلمة مرور',user_delete:'حذف مستخدم',branch_rename:'تغيير اسم فرع'};
-const KLAB={days:'المبيعات اليومية',stk:'الجرد',inv:'المصروفات والفواتير',pur:'مشتريات المخزون',ops:'المصروفات التشغيلية',sal:'الرواتب',dep:'الإهلاك',wb:'هالك البن',wk:'هالك المطبخ',xo:'بنود الدخل الإضافية',sk:'مبيعات المطبخ',sb:'مبيعات البن',items:'أصناف الجرد',dd:'كشوف شركات التوصيل',dlb:'مبيعات شركات التوصيل (من الكشوف)',dx:'مصروفات التوصيل',op:'الخانات الشهرية'};
+const KLAB={days:'المبيعات اليومية',stk:'الجرد',inv:'المصروفات والفواتير',pur:'مشتريات المخزون',ops:'المصروفات التشغيلية',sal:'الرواتب',dep:'الإهلاك',wb:'هالك البن',wk:'هالك المطبخ',xo:'بنود الدخل الإضافية',sk:'مبيعات المطبخ',sb:'مبيعات البن',items:'أصناف الجرد',psl:'مبيعات المنتجات',rcp:'ريسبي المنتجات',dd:'كشوف شركات التوصيل',dlb:'مبيعات شركات التوصيل (من الكشوف)',dx:'مصروفات التوصيل',op:'الخانات الشهرية'};
 function audTarget(t){const m=/^(\d{4})-(\d{2})$/.exec(t||'');return m?AR[+m[2]-1]+' '+m[1]:(t==='items'?'الأصناف':(t||''))}
 function audDetail(r){
  const d=r.detail||{};
