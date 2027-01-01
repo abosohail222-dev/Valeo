@@ -475,6 +475,7 @@ function pgMan(){
 const IVK=[['rcp','☕ أصناف بريسبي'],['rdy','🥤 منتجات جاهزة']];
 let ivT='s',IVMSG=null;
 const ivSup=()=>!SBON||!!(ME&&ME.role!=='manager');/* مسؤول الفرع بيشوف الأرصدة والجرد بس */
+const ivEd=()=>!SBON||!!(ME&&['admin','manager'].includes(ME.role));/* إضافة وتعديل ومسح الأصناف: الأدمن ومسؤول الفرع */
 const f3=n=>(+(+n).toFixed(3)).toLocaleString('en-US');
 const ivIt=b=>IT(b).filter(i=>i.t==='rcp'||i.t==='rdy');
 let _iu=null;const IUof=u=>{if(!_iu){const o=_iu={};[['w',1,'جرام جم غرام غم g gm gr gram grams'],['w',1000,'كجم كيلو كيلوجرام كيلوغرام كغم كغ kg kilo'],['v',1,'مل ملي مللي ملليلتر مليلتر ml'],['v',1000,'لتر ليتر l lt liter litre']].forEach(([d,f,s])=>s.split(' ').forEach(x=>o[norm(x)]={d,f}))}return _iu[norm(u)]};
@@ -556,10 +557,10 @@ function pgIv(){
  const up=(k,n)=>`${btn('xlIvTpl:'+k,'⬇ قالب Excel')} ${adm?`<label class="ck">⬆ ${n}<input type="file" accept=".xlsx,.xls,.csv" data-ivf="${k}" hidden></label>`:''}`;
  let h='';
  if(t==='s'){
-  const ip=(id,f,v,cr)=>`<input data-b="s:${id}:${f}" type="number" step="any" inputmode="decimal" value="${has(v)?+(+v).toFixed(3):''}"${cr!==undefined?` placeholder="${+cr.toFixed(3)}" title="مرحّل من جرد الشهر اللي قبله"`:''}>`;
-  const rows=g(adm?6:5,({it,s})=>`<tr><td>${adm?`<input data-b="si:${it.id}" type="text" value="${esc(it.n)}" aria-label="اسم الصنف">`:`<b>${esc(it.n)}</b>`}<small>${esc(it.u)}</small></td><td>${ip(it.id,'o',s.r.o,s.cr)}</td><td>${ip(it.id,'p',s.r.p)}</td><td>${ip(it.id,'c',s.r.c)}</td><td>${VS(s.q===null?'—':`<b${s.q<0?' class="neg"':''}>${f3(s.q)}</b>${s.q<0?'<small class="neg">⚠ الجرد أكبر من المتاح</small>':''}`)}</td>${adm?`<td><button class="del" data-act="delItem:${it.id}">🗑</button></td>`:''}</tr>`);
-  h=`<div class="card"><h3>الأرصدة والجرد</h3>${TB(TH('الصنف')+TH('أول المدة','a')+TH('المشتريات','b')+TH('آخر المدة (الجرد)','c')+TH('الاستهلاك','d')+(adm?TH(''):''),rows||`<tr><td colspan="${adm?6:5}">لسه مفيش أصناف. ${adm?'ضيف أول صنف من تحت.':'الأدمن بيضيفها.'}</td></tr>`)}<p class="hint">الاستهلاك = أول المدة + المشتريات − الجرد. جرد الشهر بيترحّل أول المدة للشهر اللي بعده (الرقم الباهت)، ولو كتبت رقم بإيدك هو اللي بيتحسب.</p></div>
-  ${adm?`<div class="card wr"><h3>＋ إضافة صنف</h3><div class="fm"><label>النوع<select id="iv_t"><option value="rcp">بريسبي (زي البن)</option><option value="rdy">منتج جاهز (زي المياه)</option></select></label><label>اسم الصنف<input id="iv_n" type="text"></label><label>الوحدة<select id="iv_u"><option value="">تلقائي (كجم للبن، حبة للجاهز)</option>${unitOpts('')}</select></label>${btn('ivAdd','＋ إضافة')}</div><p class="hint">اسم المنتج الجاهز لازم يبقى زي اسمه في ملف المبيعات، ورصيده بنفس وحدة البيع (حبة مش كرتونة).</p></div>`:''}`;
+  const ed=ivEd(),ip=(id,f,v,cr)=>`<input data-b="s:${id}:${f}" type="number" step="any" inputmode="decimal" value="${has(v)?+(+v).toFixed(3):''}"${cr!==undefined?` placeholder="${+cr.toFixed(3)}" title="مرحّل من جرد الشهر اللي قبله"`:''}>`;
+  const rows=g(ed?6:5,({it,s})=>`<tr><td>${ed?`<input data-b="si:${it.id}" type="text" value="${esc(it.n)}" aria-label="اسم الصنف">`:`<b>${esc(it.n)}</b>`}<small>${esc(it.u)}</small></td><td>${ip(it.id,'o',s.r.o,s.cr)}</td><td>${ip(it.id,'p',s.r.p)}</td><td>${ip(it.id,'c',s.r.c)}</td><td>${VS(s.q===null?'—':`<b${s.q<0?' class="neg"':''}>${f3(s.q)}</b>${s.q<0?'<small class="neg">⚠ الجرد أكبر من المتاح</small>':''}`)}</td>${ed?`<td><button class="del" data-act="delItem:${it.id}">🗑</button></td>`:''}</tr>`);
+  h=`<div class="card"><h3>الأرصدة والجرد</h3>${TB(TH('الصنف')+TH('أول المدة','a')+TH('المشتريات','b')+TH('آخر المدة (الجرد)','c')+TH('الاستهلاك','d')+(ed?TH(''):''),rows||`<tr><td colspan="${ed?6:5}">لسه مفيش أصناف. ${ed?'ضيف أول صنف من تحت.':'الأدمن بيضيفها.'}</td></tr>`)}<p class="hint">الاستهلاك = أول المدة + المشتريات − الجرد. جرد الشهر بيترحّل أول المدة للشهر اللي بعده (الرقم الباهت)، ولو كتبت رقم بإيدك هو اللي بيتحسب.</p></div>
+  ${ed?`<div class="card wr"><h3>＋ إضافة صنف</h3><div class="fm"><label>النوع<select id="iv_t"><option value="rcp">بريسبي (زي البن)</option><option value="rdy">منتج جاهز (زي المياه)</option></select></label><label>اسم الصنف<input id="iv_n" type="text"></label><label>الوحدة<select id="iv_u"><option value="">تلقائي (كجم للبن، حبة للجاهز)</option>${unitOpts('')}</select></label>${btn('ivAdd','＋ إضافة')}</div><p class="hint">اسم المنتج الجاهز لازم يبقى زي اسمه في ملف المبيعات، ورصيده بنفس وحدة البيع (حبة مش كرتونة). ولو غيّرت اسم صنف، لازم يتغيّر كمان في ملف الريسبي أو المبيعات.</p></div>`:''}`;
  }else if(t==='q'){
   const no=C.sales.filter(x=>x.st==='no').length,P=C.psl;
   h=`<div class="card"><h3>مبيعات المنتجات ${up('q','رفع مبيعات الشهر')} ${P&&adm?btn('ivDel:psl','🗑 مسح'):''}</h3>${mm}${P?`<p class="hint">الملف: ${esc(P.fn)} · اترفع ${esc(P.at)}</p>`:''}${no?`<div class="alert">${no} منتج مش مربوط بريسبي ولا بمنتج جاهز، فمش داخل في المقارنة. لو المفروض يتحسب، راجع الاسم.</div>`:''}${TB(TH('المنتج')+TH('الكمية المباعة','a')+TH('الربط','b'),C.sales.map(x=>`<tr><td>${esc(x.n)}</td><td>${f3(x.q)}</td><td><b class="${IVST[x.st][1]}">${IVST[x.st][0]}</b></td></tr>`).join('')||`<tr><td colspan="3">لسه مفيش مبيعات مرفوعة لشهر ${AR[mi]} ${yr}.</td></tr>`)}</div>`;
@@ -856,7 +857,7 @@ function pgLia(){
  return ph('📕 الالتزامات')+top+`<div class="g2">${tbl('s','🚚 الموردين')}${tbl('c','🏦 الدائنين')}</div>`+led+mv+mg+`<div class="card"><p class="hint">الأرصدة لحد آخر ${AR[mi]} ${yr}${all?' لكل الفروع':' لفرع '+esc(br)}. الفاتورة أو المصروف بطريقة دفع «آجل» في صفحة المصروفات والفواتير بيتسجل التزام على اسم المورد وبيدخل قائمة الدخل عادي، ومش بيتخصم من الصندوق. السداد بيقلل الرصيد، والسداد الكاش بيتخصم من تصفية الكاش، ومش بيظهر في قائمة الدخل. لو الدفعة نزلت قبل الفاتورة الرصيد بيبقى «دفعة مقدمة» لحد ما الفاتورة الآجل تقفله. إثبات الالتزام للدائن بيدخل قائمة الدخل بس لو اخترت «نعم» (على حساب باسم الدائن). اضغط على أي اسم عشان تشوف كشفه.</p></div>`;
 }
 // نسخة الداشبورد: مع كل رفع على main زوّد v وحدّث at هنا وفي version.json بنفس القيم
-const APPV={v:'v2',at:'2026-12-28T14:24:00Z'};let NEWV=null,LASTMOD=null;
+const APPV={v:'v3',at:'2027-01-01T14:44:00Z'};let NEWV=null,LASTMOD=null;
 const updAt=t=>new Date(t).toLocaleTimeString('ar-EG-u-nu-latn',{timeZone:'Asia/Riyadh',hour:'numeric',minute:'2-digit'});
 const appT=()=>{const t=Date.parse(APPV.at);return isNaN(t)?LASTMOD:t};
 function agoTxt(T){const s=Math.max(0,(Date.now()-T)/1000|0);if(s<60)return'دلوقتي';const m=s/60|0;if(m<60)return m===1?'منذ دقيقة':m===2?'منذ دقيقتين':m<11?`منذ ${m} دقائق`:`منذ ${m} دقيقة`;const h=s/3600|0;if(h<24)return h===1?'منذ ساعة':h===2?'منذ ساعتين':h<11?`منذ ${h} ساعات`:`منذ ${h} ساعة`;const d=s/86400|0;return d===1?'منذ يوم':d===2?'منذ يومين':d<11?`منذ ${d} أيام`:`منذ ${d} يوم`}
@@ -1268,7 +1269,7 @@ async function act(s){
  else if(a==='addUnit'){const n=$('#ni_u2').value.trim();if(!n){msg='اكتب اسم الوحدة الجديدة أولاً.';return render()}addUnitName(n);UNSEL=n;msg='أُضيفت الوحدة «'+n+'» إلى القائمة.'}
  else if(a==='addItem'){const n=$('#ni_n').value.trim();if(!n){msg='اكتب اسم الصنف أولاً.';return render()}addUnitName($('#ni_u2').value);UNSEL='';IT(br).push({id:'i'+uid(),n,u:($('#ni_u2').value.trim()||$('#ni_u').value||'وحدة'),p:num($('#ni_p').value),t:$('#ni_t').value})}
  else if(a==='delItem')S.bi[br]=IT(br).filter(i=>i.id!==x);
- else if(a==='ivAdd'){if(!ADMQ())return;const n=$('#iv_n').value.trim(),t=$('#iv_t').value;if(!n)msg='اكتب اسم الصنف الأول.';else if(ivIt(br).some(i=>norm(i.n)===norm(n)))msg='⚠ فيه صنف بنفس الاسم.';else{IT(br).push({id:'i'+uid(),n,u:$('#iv_u').value||(t==='rdy'?'حبة':'كجم'),p:0,t});msg=''}}
+ else if(a==='ivAdd'){if(!ivEd())return;const n=$('#iv_n').value.trim(),t=$('#iv_t').value;if(!n)msg='اكتب اسم الصنف الأول.';else if(ivIt(br).some(i=>norm(i.n)===norm(n)))msg='⚠ فيه صنف بنفس الاسم.';else{IT(br).push({id:'i'+uid(),n,u:$('#iv_u').value||(t==='rdy'?'حبة':'كجم'),p:0,t});msg=''}}
  else if(a==='ivMiss'){if(!ADMQ())return;ivMiss(ivCalc(br,yr,mi)).forEach(l=>{const U=IUof(l.u);IT(br).push({id:'i'+uid(),n:l.g,u:U?(U.d==='w'?'كجم':'لتر'):(l.u||'كجم'),p:0,t:'rcp'})})}
  else if(a==='ivDel'){if(!ADMQ()||!['psl','rcp'].includes(x)||!confirm('مسح الملف ده من الشهر؟ (المسح مش هيتسجل غير لما تدوس 💾 حفظ)'))return;delete M[x];IVMSG=null}
  else if(a==='showAdd'){showAdd=true;render();const i=$('#nb');if(i)i.focus();return}
@@ -1346,7 +1347,7 @@ app.addEventListener('input',e=>{
  if(k==='x'){if(!draft)return;if(f===undefined)draft[a]=['total','tax'].includes(a)?num(i.value):i.value;else{const l=draft.lines[+a];l[f]=['q','a'].includes(f)?num(i.value):i.value}soft();return}
  if(k==='d'){const d=M.days[+a];d[f]=f==='d'?i.value:(i.value===''?'':+i.value)}
  else if(k==='s'){const r=M.stk[a]=M.stk[a]||{};if(i.value==='')delete r[f];else r[f]=+i.value}
- else if(k==='si'){if(!ADMQ())return;const it=IT(br).find(z=>z.id===a);if(it&&i.value.trim())it.n=i.value.trim()}
+ else if(k==='si'){if(!ivEd())return;const it=IT(br).find(z=>z.id===a);if(it&&i.value.trim())it.n=i.value.trim()}
  else if(k==='i'){const it=IT(br).find(z=>z.id===a);if(it)it.p=num(i.value)}
  else if(k==='v'){const v=M.inv[+a];if(!v||invLk(v)||(f==='ac'&&!ADMQ()))return render();if(v.k==='e'&&((f==='t'&&i.value==='food')||(f==='hi'&&i.value==='1')))delete v.k;if(f==='t'){delete v.cl;if(i.value!=='food'&&!ADMQ())v.ok=false}v[f]=f==='hi'?i.value==='1':(f==='d'||f==='sup'||f==='t'||f==='no'||f==='pm'||f==='ac'||f==='lp'||f==='ds')?i.value:num(i.value);if(f==='tot'||f==='tax')v.ai=v.ai;if(f==='lp')v.lk=liaKind(i.value)}
  else if(k==='em'){const D=empMD(M);if(D.ap)return;const v=D.r[a]=D.r[a]||{};v[f]=f==='nt'?i.value:(i.value===''?'':+i.value)}
